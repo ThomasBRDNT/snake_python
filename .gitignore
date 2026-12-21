@@ -1,3 +1,5 @@
 .venv/
 __pycache__/
 .venv
+snake2.py
+snake3.py

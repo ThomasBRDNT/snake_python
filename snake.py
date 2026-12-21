@@ -5,6 +5,7 @@ Description:
 """
 
 import pygame
+airbus = "assets/airbus.png"
 
 class Entity:
     def update(self, game): 
@@ -20,7 +21,22 @@ class MovingEntity(Entity):
     def __init__(self): 
         self._dx = self.CELL_SIZE 
         self._dy = 0
-        
+
+    @classmethod     
+    def set_cell_size(cls, size):
+        if size < 5 and size > 50 :
+            raise ValueError("La taille de la cellule doit etre entre 5 et 50")
+        cls.CELL_SIZE = size
+
+    @classmethod
+    def set_default_speed(cls, speed):
+        if speed < 1 and speed > 30 or not isinstance(speed, int):
+            raise ValueError("La vitesse doit etre entre 1 et 30")
+        cls.DEFAULT_SPEED = speed
+
+
+    def set_direction(self, dx, dy):
+        pass
 
 class Snake(MovingEntity): 
     def __init__(self, x, y): 
@@ -28,7 +44,20 @@ class Snake(MovingEntity):
         self._body = [(x, y)] 
         self._grow_pending = 0
 
+    def head(self):
+        return self._body[0]
+    
+    def body(self):
+        pass
+
+    def grow(self):
+        self._grow_pending += 1
+
+    def update(self):
+        pass
+
 class Food(Entity):
+    """Food définit les redbull que boit adrien"""
     def __init__(self, x, y):
         super().__init__()
         self._x = x
@@ -37,7 +66,7 @@ class Food(Entity):
     def pos(self):
         pass
 
-    def respawn(self, occupied):
+    def respawn(self, occupied): # verifier que le respawn ne se fait pas sur le serpent 
         pass
 
     def draw(self, screen):
@@ -45,10 +74,48 @@ class Food(Entity):
 
 
 class Game():
+    WIDTH : int = 600
+    HEIGHT : int = 400
     def __init__(self):
         pygame.init()
-        WIDTH = 600
-        HEIGHT = 400
+
+
+        self.game_over = False
+
+        """Code d'initialisation de la fenetre pygame, code récupéré sur la documentation de pygame."""
+        self.screen = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
+        pygame.display.set_caption("Snake Escourrou")
+
+        # fond d'ecran theme adrien
+        fond = pygame.image.load(airbus).convert_alpha()
+        fond = pygame.transform.scale(fond, (self.WIDTH, self.HEIGHT))
+        self.screen.blit(fond, (0, 0))
+        clock = pygame.time.Clock()
+        cell_size = MovingEntity.CELL_SIZE
+        start_x = (self.WIDTH // 2 // cell_size) * cell_size
+        start_y = (self.HEIGHT // 2 // cell_size) * cell_size
+
+        self.snake = Snake(start_x, start_y)
+        self.food = Food(start_x, start_y)
+
+        # L'ordre et l'interface commune sont ceux demandes dans le sujet.
+        self.entities = [self.food, self.snake]
+
+        running = True
+        while running:
+            # poll for events
+            # pygame.QUIT event means the user clicked X to close your window
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    running = False
+
+            self.update()
+            self.draw()
+            # flip() the display to put your work on screen
+            pygame.display.flip()
+
+            clock.tick(60)  # limits FPS to 60
+        pygame.quit()
 
     def update(self):
         if not self.game_over:
@@ -60,7 +127,13 @@ class Game():
         for e in self.entities:
             e.draw(self.screen)
         # Afficher le score et rafraichir la fenetre.
+        pygame.draw.rect(self.screen, (0, 0, 0), [150, 10, 50, 20])
 
+    def handle_events(self):
+        pass
+
+    def run(self):
+        pass
 
 if __name__ == "__main__":
     game = Game()
