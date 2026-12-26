@@ -6,6 +6,8 @@ Description:
 
 import pygame
 airbus = "assets/airbus.png"
+WIDTH : int = 600
+HEIGHT : int = 400
 
 class Entity:
     def update(self, game): 
@@ -53,8 +55,10 @@ class Snake(MovingEntity):
     def grow(self):
         self._grow_pending += 1
 
-    def update(self):
+    # ####### CODE IA #######
+    def update(self, game):
         pass
+    # ####### CODE IA #######
 
 class Food(Entity):
     """Food définit les redbull que boit adrien"""
@@ -74,8 +78,7 @@ class Food(Entity):
 
 
 class Game():
-    WIDTH : int = 600
-    HEIGHT : int = 400
+
     def __init__(self):
         pygame.init()
 
@@ -83,17 +86,19 @@ class Game():
         self.game_over = False
 
         """Code d'initialisation de la fenetre pygame, code récupéré sur la documentation de pygame."""
-        self.screen = pygame.display.set_mode((self.WIDTH, self.HEIGHT))
+        self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         pygame.display.set_caption("Snake Escourrou")
 
         # fond d'ecran theme adrien
         fond = pygame.image.load(airbus).convert_alpha()
-        fond = pygame.transform.scale(fond, (self.WIDTH, self.HEIGHT))
+        fond = pygame.transform.scale(fond, (WIDTH, HEIGHT))
         self.screen.blit(fond, (0, 0))
-        clock = pygame.time.Clock()
+        # ####### CODE IA #######
+        self.clock = pygame.time.Clock()
+        # ####### CODE IA #######
         cell_size = MovingEntity.CELL_SIZE
-        start_x = (self.WIDTH // 2 // cell_size) * cell_size
-        start_y = (self.HEIGHT // 2 // cell_size) * cell_size
+        start_x = (WIDTH // 2 // cell_size) * cell_size
+        start_y = (HEIGHT // 2 // cell_size) * cell_size
 
         self.snake = Snake(start_x, start_y)
         self.food = Food(start_x, start_y)
@@ -101,21 +106,6 @@ class Game():
         # L'ordre et l'interface commune sont ceux demandes dans le sujet.
         self.entities = [self.food, self.snake]
 
-        running = True
-        while running:
-            # poll for events
-            # pygame.QUIT event means the user clicked X to close your window
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    running = False
-
-            self.update()
-            self.draw()
-            # flip() the display to put your work on screen
-            pygame.display.flip()
-
-            clock.tick(60)  # limits FPS to 60
-        pygame.quit()
 
     def update(self):
         if not self.game_over:
@@ -133,7 +123,24 @@ class Game():
         pass
 
     def run(self):
-        pass
+        running = True
+        while running:
+            # poll for events
+            # pygame.QUIT event means the user clicked X to close your window
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    running = False
+
+            self.update()
+            self.draw()
+            # flip() the display to put your work on screen
+            pygame.display.flip()
+
+            # ####### CODE IA #######
+            self.clock.tick(60)  # limits FPS to 60
+            # ####### CODE IA #######
+        pygame.quit()
 
 if __name__ == "__main__":
     game = Game()
+    game.run()
