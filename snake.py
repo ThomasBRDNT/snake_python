@@ -53,6 +53,8 @@ class Snake(MovingEntity):
         super().__init__() 
         self._body = [(x, y)] 
         self._grow_pending = 0
+        self.adrien = pygame.image.load(adrien).convert_alpha()
+        self.adrien = pygame.transform.scale(self.adrien, (MovingEntity.CELL_SIZE, MovingEntity.CELL_SIZE))
 
     def head(self):
         return self._body[0]
@@ -85,13 +87,12 @@ class Snake(MovingEntity):
         else:
             self._body.pop()
 
-    
-
-
-
     def draw(self, screen):
         for x, y in self._body:
-            pygame.draw.rect(screen, (0, 0, 0), [x, y, MovingEntity.CELL_SIZE, MovingEntity.CELL_SIZE])
+            if x == self.head()[0] and y == self.head()[1]:
+                screen.blit(self.adrien, (x, y))
+            else:
+                pygame.draw.rect(screen, (0, 0, 0), [x, y, MovingEntity.CELL_SIZE, MovingEntity.CELL_SIZE])
 
 class Food(Entity):
     """Food définit les redbull que boit adrien"""
@@ -122,10 +123,7 @@ class Game():
 
     def __init__(self):
         pygame.init()
-
-
         self.game_over = False
-
         self.score = 0
         self.won = False
 
@@ -141,10 +139,10 @@ class Game():
         self.clock = pygame.time.Clock()
         # ####### CODE IA #######
         cell_size = MovingEntity.CELL_SIZE
-        start_x = (WIDTH // 2 // cell_size) * cell_size
-        start_y = (HEIGHT // 2 // cell_size) * cell_size
+        self.start_x = (WIDTH // 2 // cell_size) * cell_size
+        self.start_y = (HEIGHT // 2 // cell_size) * cell_size
 
-        self.snake = Snake(start_x, start_y)
+        self.snake = Snake(self.start_x, self.start_y)
         self.food = Food(0, 0)
         # ####### CODE IA #######
         self.food.respawn(self.snake._body)
@@ -159,7 +157,11 @@ class Game():
         self.screen.blit(self.fond, (0, 0))
         font=pygame.font.Font(None, 96)
         text = font.render("Game Over",1,(255,0,0))
-        self.screen.blit(text, (WIDTH/2 - text.get_width()/2, HEIGHT/2 - text.get_height()/2))
+        self.screen.blit(text, (WIDTH/2 - text.get_width()/2, HEIGHT/4 - text.get_height()/2))
+        font_2 = pygame.font.Font(None, 36)
+        text_restart = font_2.render("Appuyez sur R pour rejouer",1,(255,0,0))
+        self.screen.blit(text_restart, (WIDTH/2 - text_restart.get_width()/2, HEIGHT/2.5 - text_restart.get_height()/2))
+
 
 
     def update(self):
@@ -186,6 +188,7 @@ class Game():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.game_over = True
+                self.running = False
                 pygame.quit()
                 return
             if event.type == pygame.KEYDOWN:
@@ -197,10 +200,22 @@ class Game():
                     self.snake.set_direction(0, -MovingEntity.CELL_SIZE)
                 if event.key == pygame.K_DOWN:
                     self.snake.set_direction(0, MovingEntity.CELL_SIZE)
+                if event.key == pygame.K_r:
+                    self.game_over = False
+                    self.score = 0
+                    self.snake = Snake(self.start_x, self.start_y)
+                    self.food = Food(0, 0)
+                    self.food.respawn(self.snake._body)
+                    self.entities = [self.food, self.snake]
+
+                if event.key == pygame.K_ESCAPE:
+                    self.running = False
+                    pygame.quit()
+                    return
 
     def run(self):
-        running = True
-        while running:
+        self.running = True
+        while self.running:
 
             self.handle_events()
             self.update()
