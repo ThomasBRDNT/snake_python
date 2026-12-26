@@ -4,10 +4,15 @@ Description:
     Projet POO snake
 """
 
+import random
 import pygame
 airbus = "assets/airbus.png"
+redbull = "assets/redbull.png"
+adrien = "assets/adrien.jpg"
 WIDTH : int = 600
 HEIGHT : int = 400
+
+
 
 class Entity:
     def update(self, game): 
@@ -71,10 +76,15 @@ class Snake(MovingEntity):
             game.game_over = True
             return
         if next_head == game.food.pos():
+            game.score += 1
             self.grow()
             game.food.respawn(self._body)
         self._body.insert(0, next_head)
-        self._body.pop()
+        if self._grow_pending > 0:
+            self._grow_pending -= 1
+        else:
+            self._body.pop()
+
     
 
 
@@ -89,15 +99,23 @@ class Food(Entity):
         super().__init__()
         self._x = x
         self._y = y
+        self.image = pygame.image.load(redbull).convert_alpha()
+        self.image = pygame.transform.scale(self.image, (MovingEntity.CELL_SIZE, MovingEntity.CELL_SIZE))
+
 
     def pos(self):
-        pass
+        return self._x, self._y
 
-    def respawn(self, occupied): # verifier que le respawn ne se fait pas sur le serpent 
-        pass
-
+    def respawn(self, occupied): # l'ia a rajouté cell car la nourriture pouvait apparaitre entre les cases
+        cell = MovingEntity.CELL_SIZE
+        self._x = random.randrange(0, WIDTH, cell)
+        self._y = random.randrange(0, HEIGHT, cell)
+        while (self._x, self._y) in occupied:
+            self._x = random.randrange(0, WIDTH, cell)
+            self._y = random.randrange(0, HEIGHT, cell)
+        return True
     def draw(self, screen):
-        pass
+        screen.blit(self.image, (self._x, self._y))
 
 
 class Game():
@@ -127,7 +145,10 @@ class Game():
         start_y = (HEIGHT // 2 // cell_size) * cell_size
 
         self.snake = Snake(start_x, start_y)
-        self.food = Food(start_x, start_y)
+        self.food = Food(0, 0)
+        # ####### CODE IA #######
+        self.food.respawn(self.snake._body)
+        # ####### CODE IA #######
 
         # L'ordre et l'interface commune sont ceux demandes dans le sujet.
         self.entities = [self.food, self.snake]
@@ -156,6 +177,10 @@ class Game():
         for e in self.entities:
             e.draw(self.screen)
         # Afficher le score et rafraichir la fenetre.
+        font=pygame.font.Font(None, 36)
+        text = font.render("Score: " + str(self.score),1,(255,0,0))
+        self.screen.blit(text, (10, 10))
+
 
     def handle_events(self):
         for event in pygame.event.get():
