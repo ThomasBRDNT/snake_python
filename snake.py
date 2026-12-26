@@ -38,7 +38,8 @@ class MovingEntity(Entity):
 
 
     def set_direction(self, dx, dy):
-        pass
+        self._dx = dx
+        self._dy = dy
 
 class Snake(MovingEntity): 
     def __init__(self, x, y): 
@@ -59,9 +60,22 @@ class Snake(MovingEntity):
     def update(self, game):
         x, y = self.head()
         next_head = (x + self._dx, y + self._dy)
+
+        # ####### CODE IA #######
+        if next_head[0] >= WIDTH or next_head[1] >= HEIGHT:
+            game.game_over = True
+            return
+        if next_head in self._body:
+            game.game_over = True
+            return
+        if next_head == game.food.pos():
+            self.grow()
+            game.food.respawn(self._body)
         self._body.insert(0, next_head)
         self._body.pop()
-    # ####### CODE IA #######
+    
+
+
 
     def draw(self, screen):
         for x, y in self._body:
@@ -91,6 +105,7 @@ class Game():
 
 
         self.game_over = False
+
         self.score = 0
         self.won = False
 
@@ -116,12 +131,24 @@ class Game():
         self.entities = [self.food, self.snake]
 
 
+
+    def game_over_screen(self):
+        self.screen.blit(self.fond, (0, 0))
+        font=pygame.font.Font(None, 96)
+        text = font.render("Game Over",1,(255,0,0))
+        self.screen.blit(text, (WIDTH/2 - text.get_width()/2, HEIGHT/2 - text.get_height()/2))
+
+
     def update(self):
         if not self.game_over:
             for e in self.entities:
                 e.update(self)
 
+
     def draw(self):
+        if self.game_over == True:
+            self.game_over_screen()
+            return
         self.screen.blit(self.fond, (0, 0))
         # Effacer l’image precedente, puis :
         for e in self.entities:
@@ -129,16 +156,24 @@ class Game():
         # Afficher le score et rafraichir la fenetre.
 
     def handle_events(self):
-        pass
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                self.game_over = True
+                pygame.quit()
+                return
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_LEFT:
+                    self.snake.set_direction(-MovingEntity.CELL_SIZE, 0)
+                if event.key == pygame.K_RIGHT:
+                    self.snake.set_direction(MovingEntity.CELL_SIZE, 0)
+                if event.key == pygame.K_UP:
+                    self.snake.set_direction(0, -MovingEntity.CELL_SIZE)
+                if event.key == pygame.K_DOWN:
+                    self.snake.set_direction(0, MovingEntity.CELL_SIZE)
 
     def run(self):
         running = True
         while running:
-            # poll for events
-            # pygame.QUIT event means the user clicked X to close your window
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    running = False
 
             self.handle_events()
             self.update()
@@ -147,7 +182,7 @@ class Game():
             pygame.display.flip()
 
             # ####### CODE IA #######
-            self.clock.tick(60)  # limits FPS to 60
+            self.clock.tick(MovingEntity.DEFAULT_SPEED)
             # ####### CODE IA #######
         pygame.quit()
 
