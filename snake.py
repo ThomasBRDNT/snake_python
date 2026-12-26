@@ -26,7 +26,7 @@ class MovingEntity(Entity):
 
     @classmethod     
     def set_cell_size(cls, size):
-        if size < 5 and size > 50 :
+        if size < 5 or size > 50 :
             raise ValueError("La taille de la cellule doit etre entre 5 et 50")
         cls.CELL_SIZE = size
 
@@ -57,8 +57,15 @@ class Snake(MovingEntity):
 
     # ####### CODE IA #######
     def update(self, game):
-        pass
+        x, y = self.head()
+        next_head = (x + self._dx, y + self._dy)
+        self._body.insert(0, next_head)
+        self._body.pop()
     # ####### CODE IA #######
+
+    def draw(self, screen):
+        for x, y in self._body:
+            pygame.draw.rect(screen, (0, 0, 0), [x, y, MovingEntity.CELL_SIZE, MovingEntity.CELL_SIZE])
 
 class Food(Entity):
     """Food définit les redbull que boit adrien"""
@@ -84,15 +91,17 @@ class Game():
 
 
         self.game_over = False
+        self.score = 0
+        self.won = False
 
         """Code d'initialisation de la fenetre pygame, code récupéré sur la documentation de pygame."""
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         pygame.display.set_caption("Snake Escourrou")
 
         # fond d'ecran theme adrien
-        fond = pygame.image.load(airbus).convert_alpha()
-        fond = pygame.transform.scale(fond, (WIDTH, HEIGHT))
-        self.screen.blit(fond, (0, 0))
+        self.fond = pygame.image.load(airbus).convert_alpha()
+        self.fond = pygame.transform.scale(self.fond, (WIDTH, HEIGHT))
+        self.screen.blit(self.fond, (0, 0))
         # ####### CODE IA #######
         self.clock = pygame.time.Clock()
         # ####### CODE IA #######
@@ -113,11 +122,11 @@ class Game():
                 e.update(self)
 
     def draw(self):
+        self.screen.blit(self.fond, (0, 0))
         # Effacer l’image precedente, puis :
         for e in self.entities:
             e.draw(self.screen)
         # Afficher le score et rafraichir la fenetre.
-        pygame.draw.rect(self.screen, (0, 0, 0), [150, 10, 50, 20])
 
     def handle_events(self):
         pass
@@ -131,6 +140,7 @@ class Game():
                 if event.type == pygame.QUIT:
                     running = False
 
+            self.handle_events()
             self.update()
             self.draw()
             # flip() the display to put your work on screen
