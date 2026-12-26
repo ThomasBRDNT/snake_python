@@ -38,6 +38,8 @@ class MovingEntity(Entity):
 
 
     def set_direction(self, dx, dy):
+        if dx == -self._dx and dy == -self._dy:
+            return
         self._dx = dx
         self._dy = dy
 
@@ -62,7 +64,7 @@ class Snake(MovingEntity):
         next_head = (x + self._dx, y + self._dy)
 
         # ####### CODE IA #######
-        if next_head[0] >= WIDTH or next_head[1] >= HEIGHT:
+        if next_head[0] >= WIDTH or next_head[1] >= HEIGHT or next_head[0] < 0 or next_head[1] < 0:
             game.game_over = True
             return
         if next_head in self._body:
