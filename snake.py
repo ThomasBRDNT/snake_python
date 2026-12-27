@@ -60,7 +60,7 @@ class Snake(MovingEntity):
         return self._body[0]
     
     def body(self):
-        pass
+        return tuple(self._body)
 
     def grow(self):
         self._grow_pending += 1
@@ -74,13 +74,13 @@ class Snake(MovingEntity):
         if next_head[0] >= WIDTH or next_head[1] >= HEIGHT or next_head[0] < 0 or next_head[1] < 0:
             game.game_over = True
             return
-        if next_head in self._body:
+        if next_head in self.body():
             game.game_over = True
             return
         if next_head == game.food.pos():
             game.score += 1
             self.grow()
-            game.food.respawn(self._body)
+            game.food.respawn(self.body())
         self._body.insert(0, next_head)
         if self._grow_pending > 0:
             self._grow_pending -= 1
@@ -144,11 +144,10 @@ class Game():
 
         self.snake = Snake(self.start_x, self.start_y)
         self.food = Food(0, 0)
-        # ####### CODE IA #######
-        self.food.respawn(self.snake._body)
+        # ####### CODE IA ####### (remodifié par la suite par moi)
+        self.food.respawn(self.snake.body())
         # ####### CODE IA #######
 
-        # L'ordre et l'interface commune sont ceux demandes dans le sujet.
         self.entities = [self.food, self.snake]
 
 
@@ -205,7 +204,7 @@ class Game():
                     self.score = 0
                     self.snake = Snake(self.start_x, self.start_y)
                     self.food = Food(0, 0)
-                    self.food.respawn(self.snake._body)
+                    self.food.respawn(self.snake.body())
                     self.entities = [self.food, self.snake]
 
                 if event.key == pygame.K_ESCAPE:
@@ -220,7 +219,6 @@ class Game():
             self.handle_events()
             self.update()
             self.draw()
-            # flip() the display to put your work on screen
             pygame.display.flip()
 
             # ####### CODE IA #######
